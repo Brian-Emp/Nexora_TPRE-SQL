@@ -4,8 +4,20 @@ USE nexora;
 CREATE ROLE IF NOT EXISTS administrateur;
 CREATE ROLE IF NOT EXISTS client;
 
--- Droits admin
-GRANT ALL PRIVILEGES ON nexora.* TO administrateur;
+-- Révocation des droits existants
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM administrateur, client;
+
+-- Droits admin web
+-- uniquement ceux nécessaires, pas besoin de drop etc
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.categories TO administrateur;
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.utilisateurs TO administrateur;
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.produits TO administrateur;
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.commandes TO administrateur;
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.details_commande TO administrateur;
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.paiements TO administrateur;
+GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.livraisons TO administrateur;
+GRANT SELECT ON nexora.historique_produits TO administrateur;
+GRANT EXECUTE ON nexora.* TO administrateur;
 
 -- Utilisateurs : mdp masqué
 CREATE OR REPLACE
@@ -24,14 +36,17 @@ SELECT id_paiement, id_commande, montant,
 FROM paiements;
 
 -- Droits de lecture client
-GRANT SELECT ON nexora.categories                TO client;
-GRANT SELECT ON nexora.produits                  TO client;
-GRANT SELECT ON nexora.vue_utilisateurs_sans_mdp TO client;
-GRANT SELECT ON nexora.commandes                 TO client;
-GRANT SELECT ON nexora.details_commande          TO client;
-GRANT SELECT ON nexora.vue_paiements_securises   TO client;
-GRANT SELECT ON nexora.livraisons                TO client;
+GRANT SELECT ON nexora.categories TO client;
+GRANT SELECT ON nexora.produits   TO client;
 
 -- Le client passe commande uniquement via la procédure
 GRANT EXECUTE ON PROCEDURE nexora.passerCommande       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.produitsParCategorie TO client;
+
+-- Espace client : uniquement via des procédures filtrées sur l'utilisateur connecté
+GRANT EXECUTE ON PROCEDURE nexora.creerCompte          TO client;
+GRANT EXECUTE ON PROCEDURE nexora.infosConnexion       TO client;
+GRANT EXECUTE ON PROCEDURE nexora.modifierProfil       TO client;
+GRANT EXECUTE ON PROCEDURE nexora.mesCommandes         TO client;
+GRANT EXECUTE ON PROCEDURE nexora.detailCommande       TO client;
+GRANT EXECUTE ON PROCEDURE nexora.suiviLivraison       TO client;

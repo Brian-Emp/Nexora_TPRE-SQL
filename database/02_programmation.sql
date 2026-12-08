@@ -127,7 +127,6 @@ BEGIN
     DECLARE v_quantite BIGINT;
     DECLARE v_prix DECIMAL(10, 2);
 
-    -- Si le même produit apparaît deux fois, on regroupe ses quantités.
     DECLARE cur_panier CURSOR FOR
         SELECT article.id_produit, SUM(article.quantite)
           FROM JSON_TABLE(
@@ -142,7 +141,6 @@ BEGIN
     DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = TRUE;
 
     -- Une erreur sur un seul article annule toute la commande
-    -- et les retraits de stock des articles précédents.
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
         ROLLBACK;
@@ -184,7 +182,6 @@ BEGIN
             LEAVE lecture;
         END IF;
 
-        -- Le prix vient du catalogue (produit actif uniquement).
         -- On verrouille le produit jusqu'à la fin de la transaction.
         SET v_prix = (
             SELECT prix
@@ -275,6 +272,95 @@ BEGIN
             FROM details_commande
       ) AS export
      ORDER BY ordre, commande, produit;
+END$$
+
+-- 9. Procedures coté client
+
+-- Creation de compte
+DROP PROCEDURE IF EXISTS creerCompte$$
+
+CREATE PROCEDURE creerCompte(
+    IN p_nom VARCHAR(100),
+    IN p_prenom VARCHAR(100),
+    IN p_email VARCHAR(255),
+    IN p_telephone VARCHAR(20),
+    IN p_adresse VARCHAR(255),
+    IN p_mot_de_passe VARCHAR(255) -- hash généré par password_hash() en PHP, jamais le mot de passe en clair
+)
+BEGIN
+    -- role, actif et date_inscription prennent leur valeur par défaut
+    INSERT INTO utilisateurs (nom, prenom, email, telephone, adresse, mot_de_passe)
+    VALUES (p_nom, p_prenom, p_email, p_telephone, p_adresse, p_mot_de_passe);
+END$$
+
+-- Infomation de connexion, pour php password_verify()
+DROP PROCEDURE IF EXISTS infosConnexion$$
+
+CREATE PROCEDURE infosConnexion(IN p_email VARCHAR(255))
+BEGIN
+    SELECT id_utilisateur, mot_de_passe, role
+      FROM utilisateurs
+     WHERE email = p_email
+       AND actif = 1;
+END$$
+
+-- Modification du profil
+DROP PROCEDURE IF EXISTS modifierProfil$$
+
+CREATE PROCEDURE modifierProfil(
+    IN p_id_utilisateur INT UNSIGNED,
+    IN p_telephone VARCHAR(20),
+    IN p_adresse VARCHAR(255)
+)
+BEGIN
+    UPDATE utilisateurs
+       SET telephone = p_telephone,
+           adresse = p_adresse
+     WHERE id_utilisateur = p_id_utilisateur;
+END$$
+
+-- Visualisation de ses commandes
+DROP PROCEDURE IF EXISTS mesCommandes$$
+
+CREATE PROCEDURE mesCommandes(IN p_id_utilisateur INT UNSIGNED)
+BEGIN
+    SELECT id_commande, date_commande, statut, montant_total
+      FROM commandes
+     WHERE id_utilisateur = p_id_utilisateur
+     ORDER BY date_commande DESC;
+END$$
+
+-- Visualisation du détail d'une commande (seulement si elle appartient à l'utilisateur)
+DROP PROCEDURE IF EXISTS detailCommande$$
+
+CREATE PROCEDURE detailCommande(
+    IN p_id_commande INT UNSIGNED,
+    IN p_id_utilisateur INT UNSIGNED
+)
+BEGIN
+    SELECT d.id_produit, p.nom, p.marque, d.quantite, d.prix_achat,
+           d.quantite * d.prix_achat AS sous_total
+      FROM details_commande AS d
+      JOIN commandes AS c ON c.id_commande = d.id_commande
+      JOIN produits  AS p ON p.id_produit  = d.id_produit
+     WHERE d.id_commande = p_id_commande
+       AND c.id_utilisateur = p_id_utilisateur;
+END$$
+
+-- Suivi de livraison d'une commande (seulement si elle appartient à l'utilisateur)
+DROP PROCEDURE IF EXISTS suiviLivraison$$
+
+CREATE PROCEDURE suiviLivraison(
+    IN p_id_commande INT UNSIGNED,
+    IN p_id_utilisateur INT UNSIGNED
+)
+BEGIN
+    SELECT l.transporteur, l.numero_suivi, l.statut,
+           l.date_expedition, l.date_livraison
+      FROM livraisons AS l
+      JOIN commandes AS c ON c.id_commande = l.id_commande
+     WHERE l.id_commande = p_id_commande
+       AND c.id_utilisateur = p_id_utilisateur;
 END$$
 
 DELIMITER ;
