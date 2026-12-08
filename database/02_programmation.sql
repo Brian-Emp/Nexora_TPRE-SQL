@@ -1,7 +1,5 @@
 USE nexora;
 
--- Le client mysql coupe les requêtes sur ";" : on change de délimiteur
--- pour pouvoir écrire des ";" à l'intérieur des fonctions, procédures et triggers.
 DELIMITER $$
 
 -- 1. Calculer le total d'une commande
@@ -54,8 +52,6 @@ CREATE TRIGGER trg_sortie_stock
 AFTER INSERT ON details_commande
 FOR EACH ROW
 BEGIN
-    -- La condition et le retrait se font dans la même opération.
-    -- Deux clients ne peuvent pas acheter la même dernière unité.
     UPDATE produits
        SET stock = stock - NEW.quantite
      WHERE id_produit = NEW.id_produit
@@ -68,14 +64,13 @@ BEGIN
 END$$
 
 -- 4. Historique produits : ajout
--- PHP fait "SET @id_admin = ..." avant la requête côté admin.
--- Sans @id_admin (commande client, jeu de données), on ne trace pas.
 DROP TRIGGER IF EXISTS trg_historique_ajout$$
 
 CREATE TRIGGER trg_historique_ajout
 AFTER INSERT ON produits
 FOR EACH ROW
 BEGIN
+    -- sans id_admin on ne trace pas
     IF @id_admin IS NOT NULL THEN
         INSERT INTO historique_produits (id_produit, id_admin, action)
         VALUES (NEW.id_produit, @id_admin, 'ajout');
@@ -90,7 +85,6 @@ AFTER UPDATE ON produits
 FOR EACH ROW
 BEGIN
     IF @id_admin IS NOT NULL THEN
-        -- <=> compare en gérant les NULL
         IF NOT (OLD.nom <=> NEW.nom) THEN
             INSERT INTO historique_produits (id_produit, id_admin, action, champ, ancienne_valeur, nouvelle_valeur)
             VALUES (NEW.id_produit, @id_admin, 'modification', 'nom', OLD.nom, NEW.nom);

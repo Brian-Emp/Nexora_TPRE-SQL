@@ -8,7 +8,6 @@ VALUES
 ('Stockage', 'SSD et disques durs'),
 ('Peripheriques', 'Claviers, souris et accessoires');
 
--- Récupérer les identifiants créés
 SET @id_stockage = (
     SELECT id_categorie
     FROM categories
@@ -55,7 +54,7 @@ VALUES
 
 COMMIT;
 
--- 4. Une commande de démonstration (passe par la procédure, décrémente le stock)
+-- 4. Une commande de démonstration
 SET @id_nono = (
     SELECT id_utilisateur
     FROM utilisateurs
