@@ -1,16 +1,11 @@
--- Rôle admin
-CREATE ROLE administrateur;
+USE nexora;
 
--- Rôle client
-CREATE ROLE client;
+-- Rôles
+CREATE ROLE IF NOT EXISTS administrateur;
+CREATE ROLE IF NOT EXISTS client;
 
--- Droits admin
-GRANT ALL PRIVILEGES ON DATABASE "nexora" TO administrateur;
-
-
-GRANT SELECT ON TABLE nexora.commandes TO client;
-GRANT SELECT ON TABLE nexora.details_commandes TO client;
-GRANT SELECT ON TABLE nexora.livraisons TO client;
+-- Droits admin : tout sur la base nexora
+GRANT ALL PRIVILEGES ON nexora.* TO administrateur;
 
 -- Utilisateurs : masquer mot_de_passe
 CREATE OR REPLACE
@@ -29,11 +24,14 @@ SELECT id_paiement, id_commande, montant,
 FROM paiements;
 
 -- Droits de lecture du rôle client
-GRANT SELECT ON nexora.vue_utilisateurs_sans_mdp TO 'client';
-GRANT SELECT ON nexora.commandes TO 'client';
-GRANT SELECT ON nexora.vue_paiements_securises TO 'client';
-GRANT SELECT ON nexora.livraisons TO 'client';
-GRANT SELECT ON nexora.details_commandes TO 'client';
+GRANT SELECT ON nexora.categories                TO client;
+GRANT SELECT ON nexora.produits                  TO client;
+GRANT SELECT ON nexora.vue_utilisateurs_sans_mdp TO client;
+GRANT SELECT ON nexora.commandes                 TO client;
+GRANT SELECT ON nexora.details_commande          TO client;
+GRANT SELECT ON nexora.vue_paiements_securises   TO client;
+GRANT SELECT ON nexora.livraisons                TO client;
 
-
-
+-- Le client passe commande uniquement via la procédure
+GRANT EXECUTE ON PROCEDURE nexora.passerCommande       TO client;
+GRANT EXECUTE ON PROCEDURE nexora.produitsParCategorie TO client;

@@ -44,10 +44,9 @@ INSERT INTO utilisateurs
     (nom, prenom, email, mot_de_passe,
      telephone, adresse, role)
 VALUES
-(
-    "Empereur", "Brian", "brian.admin@exemple.com", @mdp_test,
-    "0600000000", "1 rue Exemple, 75000 Paris", "admin" 
-)
+('Empereur', 'Brian', 'brian.admin@exemple.com', @mdp_test,
+ '0600000000', '1 rue Exemple, 75000 Paris', 'admin'),
+
 ('Francon', 'Nono', 'nono.client@exemple.com', @mdp_test,
  '0600000001', '10 rue Exemple, 75001 Paris', 'client'),
 
@@ -55,3 +54,20 @@ VALUES
  '0600000002', '20 rue Exemple, 69001 Lyon', 'client');
 
 COMMIT;
+
+-- 4. Une commande de démonstration (passe par la procédure, décrémente le stock)
+SET @id_nono = (
+    SELECT id_utilisateur
+    FROM utilisateurs
+    WHERE email = 'nono.client@exemple.com'
+);
+
+CALL passerCommande(
+    @id_nono,
+    JSON_ARRAY(
+        JSON_OBJECT('id_produit', (SELECT id_produit FROM produits WHERE reference = 'SSD-001'), 'quantite', 1),
+        JSON_OBJECT('id_produit', (SELECT id_produit FROM produits WHERE reference = 'SOU-001'), 'quantite', 2)
+    ),
+    '10 rue Exemple, 75001 Paris',
+    @id_commande_demo
+);
