@@ -21,6 +21,32 @@ services:
     env_file: .env
     depends_on:
       - db
+  
+  backup:
+    image: mysql:8.0
+    container_name: nexora_backup
+    env_file: .env
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      - db
+    restart: unless-stopped
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        until mysqladmin ping -h db --silent; do sleep 2; done
+        while true; do
+          f=/backups/nexora_$$(date +%Y%m%d_%H%M).sql
+          if MYSQL_PWD="$$DB_BACKUP_PASSWORD" mysqldump -h db -u nexora_backup \
+               --single-transaction --routines --triggers --no-tablespaces \
+               "$$DB_NAME" > "$$f"; then
+            echo "Sauvegarde OK : $$f"
+          else
+            echo "Sauvegarde ECHEC"; rm -f "$$f"
+          fi
+          find /backups -name 'nexora_*.sql' -mtime +7 -delete
+          sleep 86400
+        done
 
 volumes:
   db_data:
