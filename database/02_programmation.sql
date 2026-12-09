@@ -261,17 +261,15 @@ DROP PROCEDURE IF EXISTS exporterCommandesCSV$$
 
 CREATE PROCEDURE exporterCommandesCSV()
 BEGIN
-    SELECT ligne AS csv
-      FROM (
-          SELECT 0 AS ordre, 0 AS commande, 0 AS produit,
-                 'id_commande;id_produit;quantite;prix_achat;sous_total' AS ligne
-          UNION ALL
-          SELECT 1, id_commande, id_produit,
-                 CONCAT_WS(';', id_commande, id_produit, quantite,
-                           prix_achat, quantite * prix_achat)
-            FROM details_commande
-      ) AS export
-     ORDER BY ordre, commande, produit;
+    SELECT c.id_commande, c.date_commande, c.statut,
+       u.nom, u.prenom, u.email,
+       p.reference, p.nom AS produit,
+       d.quantite, d.prix_achat, d.quantite * d.prix_achat AS sous_total
+    FROM details_commande d
+    JOIN commandes    c ON c.id_commande    = d.id_commande
+    JOIN utilisateurs u ON u.id_utilisateur = c.id_utilisateur
+    JOIN produits     p ON p.id_produit     = d.id_produit 
+    ORDER BY c.date_commande, c.id_commande, d.id_produit;
 END$$
 
 -- 9. Procedures coté client
