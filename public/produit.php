@@ -55,7 +55,17 @@ include __DIR__ . '/../src/vues/header.php';
         <p><?= nl2br(e($produit['description'])) ?></p>
     <?php endif; ?>
 
-    <!-- Lot 3 : formulaire "Ajouter au panier" -->
+    <?php if ($produit['stock'] > 0): ?>
+        <form method="post" action="/panier.php" class="ajout-panier">
+            <?= champCsrf() ?>
+            <input type="hidden" name="action" value="ajouter">
+            <input type="hidden" name="id_produit" value="<?= $produit['id_produit'] ?>">
+            <label for="quantite">Quantité</label>
+            <input type="number" id="quantite" name="quantite" value="1"
+                   min="1" max="<?= (int) $produit['stock'] ?>">
+            <button type="submit">Ajouter au panier</button>
+        </form>
+    <?php endif; ?>
 </article>
 
 <?php include __DIR__ . '/../src/vues/footer.php'; ?>
