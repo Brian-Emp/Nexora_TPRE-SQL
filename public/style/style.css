@@ -151,3 +151,19 @@ th { background: #f0f2f5; }
     border-radius: 8px;
 }
 .fiche-produit h1 { margin: .25rem 0; }
+
+/* ---------- Panier ---------- */
+.bouton-secondaire, main button.bouton-secondaire { background: #e2e4e8; color: #222; }
+.bouton-secondaire:hover, main button.bouton-secondaire:hover { background: #ccd0d6; }
+
+.ajout-panier, .form-quantite { display: flex; align-items: center; gap: .5rem; }
+.ajout-panier label { margin: 0; }
+.ajout-panier input, .form-quantite input { width: 70px; margin: 0; }
+td form { margin: 0; }
+
+.actions-panier {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+}
