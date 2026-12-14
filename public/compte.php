@@ -48,8 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     } else {
         $hash = password_hash($nouveau_mdp, PASSWORD_DEFAULT);
-
-        // Ici, appeler la procédure de modification du mot de passe
+        $requete_update = $pdo->prepare('CALL changerMotDePasse(?, ?)');
+        $requete_update->execute([$idcompte, $hash]);
+        $requete_update->closeCursor();
+        ajouterMessage('succes', 'Mot de passe modifié.');
+        header('Location: /compte.php');
+        exit;
     }
 }
 
@@ -83,7 +87,7 @@ include __DIR__ . '/../src/vues/header.php';
 
 <h2>Changer de mot de passe : </h2>
 
-<form method="post", class="formulaire">
+<form method="post" class="formulaire">
     <?= champCsrf() ?>
 
     <label for="ancien_mdp">Ancien mot de passe :</label>
@@ -101,6 +105,9 @@ include __DIR__ . '/../src/vues/header.php';
 
 <h2>Mes commandes</h2>
 
+<?php if (empty($commandes)): ?>
+    <p>Aucune commande passée.</p>
+<?php endif; ?>
 <?php foreach ($commandes as $commande): ?>
 
     <div class="commande">

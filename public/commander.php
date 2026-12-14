@@ -30,15 +30,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $complement = trim($_POST['complement'] ?? '');
     $methode = $_POST['methode'] ?? '';
     $numeroCarte = preg_replace('/\D/', '', $_POST['numero_carte'] ?? '');
-
     $adresse = $complement . ', ' . $codePostal . ' ' . $ville;
 
-    if ($adresse === '') {
+    if ($ville === '' || $codePostal === '' || $complement === '') {
         $erreur = 'Veuillez saisir une adresse de livraison.';
     } elseif (mb_strlen($adresse) > 255) {
         $erreur = 'Adresse trop longue.';
     } elseif (!isset($methodes[$methode])) {
         $erreur = 'Moyen de paiement invalide.';
+    } elseif (!preg_match('/^\d{5}$/', $codePostal)) {
+        $erreur = 'Code postal invalide.';    
     } elseif ($methode === 'carte' && strlen($numeroCarte) !== 16) {
         $erreur = 'Le numéro de carte doit contenir 16 chiffres.';
     } else {
@@ -95,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $profil = $requete->fetch();
     $requete->closeCursor();
 
-    $adresse = $profil['adresse'] ?? '';
+    $complement = $profil['adresse'] ?? '';
 }
 
 $titre = 'Commander';
