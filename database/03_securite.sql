@@ -52,3 +52,4 @@ GRANT EXECUTE ON PROCEDURE nexora.detailCommande       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.suiviLivraison       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.infosCompte       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.payerCommande         TO client;
+GRANT EXECUTE ON PROCEDURE nexora.ChangerMotDePasse      TO client; 
