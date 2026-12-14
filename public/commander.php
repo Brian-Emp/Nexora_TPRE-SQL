@@ -2,93 +2,93 @@
 
 require_once __DIR__ . '/../src/init.php';
 
-// Vérifier que le client est connecté
 exigerConnexion();
 
-// Récupérer le panier
 $panier = lirePanier();
 
-// Vérifier que le panier contient des produits
 if (empty($panier['lignes']) || $panier['ajuste']) {
     ajouterMessage('erreur', 'Veuillez vérifier votre panier.');
     header('Location: /panier.php');
     exit;
 }
 
+$pdo = Database::get();
+$methodes = ['carte' => 'Carte bancaire', 'paypal' => 'PayPal', 'virement' => 'Virement'];
 $erreur = null;
 $adresse = '';
+$methode = 'carte';
 
-// Traitement du formulaire
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verifierCsrf();
 
     $adresse = trim($_POST['adresse_livraison'] ?? '');
+    $methode = $_POST['methode'] ?? '';
+    $numeroCarte = preg_replace('/\D/', '', $_POST['numero_carte'] ?? '');
 
-    if (empty($adresse)) {
-
+    if ($adresse === '') {
         $erreur = 'Veuillez saisir une adresse de livraison.';
-
     } elseif (mb_strlen($adresse) > 255) {
-
         $erreur = 'Adresse trop longue.';
-
+    } elseif (!isset($methodes[$methode])) {
+        $erreur = 'Moyen de paiement invalide.';
+    } elseif ($methode === 'carte' && strlen($numeroCarte) !== 16) {
+        $erreur = 'Le numéro de carte doit contenir 16 chiffres.';
     } else {
 
+        $articles = [];
+        foreach ($panier['lignes'] as $ligne) {
+            $articles[] = [
+                'id_produit' => (int) $ligne['id_produit'],
+                'quantite' => (int) $ligne['quantite']
+            ];
+        }
+
         try {
-
-            // Connexion à la base de données
-            $pdo = Database::get();
-
-            // Préparer les produits pour la procédure SQL
-            $articles = [];
-
-            foreach ($panier['lignes'] as $ligne) {
-                $articles[] = [
-                    'id_produit' => (int) $ligne['id_produit'],
-                    'quantite' => (int) $ligne['quantite']
-                ];
-            }
-
-            // Conversion du panier en JSON
-            $panierJson = json_encode($articles);
-
-            // Appeler la procédure stockée
-            $requete = $pdo->prepare(
-                'CALL passerCommande(?, ?, ?, @id_commande)'
-            );
-
-            $requete->execute([
-                $_SESSION['id_utilisateur'],
-                $panierJson,
-                $adresse
-            ]);
-
+            $requete = $pdo->prepare('CALL passerCommande(?, ?, ?, @id_commande)');
+            $requete->execute([$_SESSION['id_utilisateur'], json_encode($articles), $adresse]);
             $requete->closeCursor();
 
-            // Vider le panier après la commande
+            $idCommande = (int) $pdo->query('SELECT @id_commande')->fetchColumn();
+
             unset($_SESSION['panier']);
-
-            // Récupérer le numéro de commande
-            $idCommande = $pdo->query(
-                'SELECT @id_commande'
-            )->fetchColumn();
-
-            // Message de confirmation
-            ajouterMessage(
-                'succes',
-                'Commande n°' . $idCommande . ' enregistrée avec succès !'
-            );
-
-            header('Location: /index.php');
-            exit;
-
         } catch (PDOException $e) {
+            if ($e->getCode() === '45000') {
+                $erreur = $e->errorInfo[2];
+            } else {
+                $erreur = 'Impossible de finaliser la commande. Vérifiez votre panier.';
+            }
+        }
 
-            $erreur = 'Impossible de finaliser la commande. Vérifiez votre panier.';
+        if ($erreur === null) {
+            try {
+                $requete = $pdo->prepare('CALL payerCommande(?, ?, ?, ?)');
+                $requete->execute([
+                    $idCommande,
+                    $_SESSION['id_utilisateur'],
+                    $methode,
+                    $methode === 'carte' ? substr($numeroCarte, -4) : null
+                ]);
+                $requete->closeCursor();
 
+                ajouterMessage('succes', 'Commande n°' . $idCommande . ' payée avec succès !');
+            } catch (PDOException $e) {
+                ajouterMessage('erreur', 'Commande n°' . $idCommande . ' enregistrée, mais le paiement a échoué.');
+            }
+
+            header('Location: /confirmation.php?id=' . $idCommande);
+            exit;
         }
     }
+
+} else {
+
+    $requete = $pdo->prepare('CALL monProfil(?)');
+    $requete->execute([$_SESSION['id_utilisateur']]);
+    $profil = $requete->fetch();
+    $requete->closeCursor();
+
+    $adresse = $profil['adresse'] ?? '';
 }
 
 $titre = 'Commander';
@@ -99,15 +99,12 @@ include __DIR__ . '/../src/vues/header.php';
 <h1>Finaliser ma commande</h1>
 
 <?php if ($erreur): ?>
-    <p class="flash erreur">
-        <?= e($erreur) ?>
-    </p>
+    <p class="flash erreur"><?= e($erreur) ?></p>
 <?php endif; ?>
 
 <h2>Récapitulatif de la commande</h2>
 
 <table class="panier">
-
     <thead>
         <tr>
             <th>Produit</th>
@@ -116,56 +113,47 @@ include __DIR__ . '/../src/vues/header.php';
             <th>Sous-total</th>
         </tr>
     </thead>
-
     <tbody>
-
         <?php foreach ($panier['lignes'] as $ligne): ?>
-
             <tr>
                 <td><?= e($ligne['nom']) ?></td>
                 <td><?= prix($ligne['prix']) ?></td>
                 <td><?= $ligne['quantite'] ?></td>
                 <td><?= prix($ligne['sous_total']) ?></td>
             </tr>
-
         <?php endforeach; ?>
-
     </tbody>
-
     <tfoot>
         <tr>
             <th colspan="3">Total</th>
             <th><?= prix($panier['total']) ?></th>
         </tr>
     </tfoot>
-
 </table>
 
-<h2>Informations de livraison</h2>
+<h2>Livraison et paiement</h2>
 
 <form method="post" class="formulaire">
 
     <?= champCsrf() ?>
 
-    <label for="adresse_livraison">
-        Adresse de livraison
-    </label>
+    <label for="adresse_livraison">Adresse de livraison</label>
+    <textarea id="adresse_livraison" name="adresse_livraison" rows="3" maxlength="255"
+        placeholder="12 rue de la République, 69002 Lyon" required><?= e($adresse) ?></textarea>
 
-    <textarea
-        id="adresse_livraison"
-        name="adresse_livraison"
-        rows="4"
-        maxlength="255"
-        placeholder="12 rue de la République, 69002 Lyon"
-        required >  <?= e($adresse) ?></textarea>
+    <label for="methode">Moyen de paiement</label>
+    <select id="methode" name="methode">
+        <?php foreach ($methodes as $valeur => $libelle): ?>
+            <option value="<?= $valeur ?>" <?= $methode === $valeur ? 'selected' : '' ?>><?= $libelle ?></option>
+        <?php endforeach; ?>
+    </select>
 
-    <button type="submit">
-        Confirmer la commande
-    </button>
+    <label for="numero_carte">Numéro de carte (si carte bancaire)</label>
+    <input type="text" id="numero_carte" name="numero_carte" inputmode="numeric"
+        maxlength="19" placeholder="4242 4242 4242 4242" autocomplete="off">
 
-    <a href="/panier.php" class="bouton">
-        Retour au panier
-    </a>
+    <button type="submit">Payer et confirmer</button>
+    <a href="/panier.php" class="bouton bouton-secondaire">Retour au panier</a>
 
 </form>
 

@@ -2,11 +2,8 @@
 
 require_once __DIR__ . '/../src/init.php';
 
-if (estConnecte() === false) {
-    header('Location: /');
-    $erreurs[] = 'Vous devez être connecté pour voir vos commandes.';
-    exit;
-}
+exigerConnexion();
+
 $erreurs = [];
 $idCommande = (int) ($_GET['id'] ?? 0);
 //requete pour verif si commande appartient à l'utilisateur connecté

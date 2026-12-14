@@ -361,4 +361,60 @@ BEGIN
        AND c.id_utilisateur = p_id_utilisateur;
 END$$
 
+-- Profil de l'utilisateur connecté
+DROP PROCEDURE IF EXISTS monProfil$$
+
+CREATE PROCEDURE monProfil(IN p_id_utilisateur INT UNSIGNED)
+BEGIN
+    SELECT nom, prenom, email, telephone, adresse
+      FROM utilisateurs
+     WHERE id_utilisateur = p_id_utilisateur
+       AND actif = 1;
+END$$
+
+-- Paiement simulé d'une commande (seulement si elle appartient à l'utilisateur et n'est pas encore payée)
+DROP PROCEDURE IF EXISTS payerCommande$$
+
+CREATE PROCEDURE payerCommande(
+    IN p_id_commande INT UNSIGNED,
+    IN p_id_utilisateur INT UNSIGNED,
+    IN p_methode VARCHAR(20),
+    IN p_carte_4_derniers CHAR(4) -- jamais le numéro complet
+)
+BEGIN
+    DECLARE v_montant DECIMAL(10, 2);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SET v_montant = (
+        SELECT montant_total
+          FROM commandes
+         WHERE id_commande = p_id_commande
+           AND id_utilisateur = p_id_utilisateur
+           AND statut = 'en_attente'
+           FOR UPDATE
+    );
+
+    IF v_montant IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Commande introuvable ou déjà payée.';
+    END IF;
+
+    INSERT INTO paiements (id_commande, montant, methode, carte_4_derniers, statut)
+    VALUES (p_id_commande, v_montant, p_methode,
+            IF(p_methode = 'carte', p_carte_4_derniers, NULL), 'valide');
+
+    UPDATE commandes
+       SET statut = 'payee'
+     WHERE id_commande = p_id_commande;
+
+    COMMIT;
+END$$
+
 DELIMITER ;
