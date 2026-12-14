@@ -433,4 +433,134 @@ BEGIN
     COMMIT;
 END$$
 
+-- 10. Procédures admin : cycle de vie d'une commande
+
+-- Expédition : la commande doit être payée, on crée la livraison
+DROP PROCEDURE IF EXISTS expedierCommande$$
+
+CREATE PROCEDURE expedierCommande(
+    IN p_id_commande INT UNSIGNED,
+    IN p_transporteur VARCHAR(100),
+    IN p_numero_suivi VARCHAR(100)
+)
+BEGIN
+    DECLARE v_statut VARCHAR(20);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SET v_statut = (
+        SELECT statut FROM commandes WHERE id_commande = p_id_commande FOR UPDATE
+    );
+
+    IF v_statut IS NULL OR v_statut <> 'payee' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Seule une commande payée peut être expédiée.';
+    END IF;
+
+    IF p_transporteur IS NULL OR p_transporteur = '' OR p_numero_suivi IS NULL OR p_numero_suivi = '' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Transporteur et numéro de suivi obligatoires.';
+    END IF;
+
+    INSERT INTO livraisons (id_commande, transporteur, numero_suivi, statut, date_expedition)
+    VALUES (p_id_commande, p_transporteur, p_numero_suivi, 'expediee', NOW());
+
+    UPDATE commandes SET statut = 'expediee' WHERE id_commande = p_id_commande;
+
+    COMMIT;
+END$$
+
+-- Livraison : la commande doit être expédiée
+DROP PROCEDURE IF EXISTS livrerCommande$$
+
+CREATE PROCEDURE livrerCommande(IN p_id_commande INT UNSIGNED)
+BEGIN
+    DECLARE v_statut VARCHAR(20);
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SET v_statut = (
+        SELECT statut FROM commandes WHERE id_commande = p_id_commande FOR UPDATE
+    );
+
+    IF v_statut IS NULL OR v_statut <> 'expediee' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Seule une commande expédiée peut être marquée livrée.';
+    END IF;
+
+    UPDATE livraisons
+       SET statut = 'livree', date_livraison = NOW()
+     WHERE id_commande = p_id_commande;
+
+    UPDATE commandes SET statut = 'livree' WHERE id_commande = p_id_commande;
+
+    COMMIT;
+END$$
+
+-- Annulation : remet le stock de chaque ligne (curseur), possible avant expédition
+DROP PROCEDURE IF EXISTS annulerCommande$$
+
+CREATE PROCEDURE annulerCommande(IN p_id_commande INT UNSIGNED)
+BEGIN
+    DECLARE v_statut VARCHAR(20);
+    DECLARE v_fin BOOLEAN DEFAULT FALSE;
+    DECLARE v_id_produit INT UNSIGNED;
+    DECLARE v_quantite INT;
+
+    DECLARE cur_lignes CURSOR FOR
+        SELECT id_produit, quantite
+          FROM details_commande
+         WHERE id_commande = p_id_commande;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = TRUE;
+
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SET v_statut = (
+        SELECT statut FROM commandes WHERE id_commande = p_id_commande FOR UPDATE
+    );
+
+    IF v_statut IS NULL OR v_statut NOT IN ('en_attente', 'payee') THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Seule une commande en attente ou payée peut être annulée.';
+    END IF;
+
+    OPEN cur_lignes;
+
+    lecture: LOOP
+        FETCH cur_lignes INTO v_id_produit, v_quantite;
+        IF v_fin THEN
+            LEAVE lecture;
+        END IF;
+
+        UPDATE produits SET stock = stock + v_quantite WHERE id_produit = v_id_produit;
+    END LOOP;
+
+    CLOSE cur_lignes;
+
+    UPDATE commandes SET statut = 'annulee' WHERE id_commande = p_id_commande;
+
+    UPDATE paiements SET statut = 'rembourse' WHERE id_commande = p_id_commande;
+
+    COMMIT;
+END$$
+
 DELIMITER ;
