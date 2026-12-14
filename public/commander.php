@@ -15,6 +15,9 @@ if (empty($panier['lignes']) || $panier['ajuste']) {
 $pdo = Database::get();
 $methodes = ['carte' => 'Carte bancaire', 'paypal' => 'PayPal', 'virement' => 'Virement'];
 $erreur = null;
+$ville = '';
+$codePostal = '';
+$complement = '';
 $adresse = '';
 $methode = 'carte';
 
@@ -22,9 +25,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verifierCsrf();
 
-    $adresse = trim($_POST['adresse_livraison'] ?? '');
+    $ville = trim($_POST['ville'] ?? '');
+    $codePostal = trim($_POST['code_postal'] ?? '');
+    $complement = trim($_POST['complement'] ?? '');
     $methode = $_POST['methode'] ?? '';
     $numeroCarte = preg_replace('/\D/', '', $_POST['numero_carte'] ?? '');
+
+    $adresse = $complement . ', ' . $codePostal . ' ' . $ville;
 
     if ($adresse === '') {
         $erreur = 'Veuillez saisir une adresse de livraison.';
@@ -137,9 +144,22 @@ include __DIR__ . '/../src/vues/header.php';
 
     <?= champCsrf() ?>
 
-    <label for="adresse_livraison">Adresse de livraison</label>
-    <textarea id="adresse_livraison" name="adresse_livraison" rows="3" maxlength="255"
-        placeholder="12 rue de la République, 69002 Lyon" required><?= e($adresse) ?></textarea>
+   <label for="ville">Ville</label>
+<input type="text" id="ville" name="ville"
+       placeholder="Lyon"
+       value="<?= e($ville) ?>" required>
+
+<label for="code_postal">Code postal</label>
+<input type="text" id="code_postal" name="code_postal"
+       placeholder="69002"
+       maxlength="5" pattern="[0-9]{5}"
+       inputmode="numeric"
+       value="<?= e($codePostal) ?>" required>
+
+<label for="complement">Adresse et complément d'adresse</label>
+<input type="text" id="complement" name="complement"
+       placeholder="12 rue de la République, bâtiment A"
+       value="<?= e($complement) ?>" required>
 
     <label for="methode">Moyen de paiement</label>
     <select id="methode" name="methode">
