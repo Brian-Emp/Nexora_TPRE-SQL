@@ -167,3 +167,17 @@ td form { margin: 0; }
     align-items: center;
     margin-top: 1.5rem;
 }
+
+/* ---------- Mon compte ---------- */
+.compte {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .75rem 1.5rem;
+}
+.compte dt { font-weight: 600; }
+.compte dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 550px) {
+    .compte { grid-template-columns: 1fr; gap: .25rem; }
+    .compte dd { margin-bottom: .5rem; }
+}

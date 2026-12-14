@@ -360,6 +360,19 @@ BEGIN
      WHERE l.id_commande = p_id_commande
        AND c.id_utilisateur = p_id_utilisateur;
 END$$
+-- Affichage des informations du compte
+
+DROP PROCEDURE IF EXISTS infosCompte$$
+
+CREATE PROCEDURE infosCompte(
+    IN p_id_utilisateur INT UNSIGNED
+)
+BEGIN
+    SELECT nom,prenom,email,telephone,adresse,date_inscription
+      FROM utilisateurs
+     WHERE id_utilisateur = p_id_utilisateur
+     AND actif = 1;
+END$$
 
 -- Profil de l'utilisateur connecté
 DROP PROCEDURE IF EXISTS monProfil$$

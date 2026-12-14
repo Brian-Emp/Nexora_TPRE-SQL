@@ -50,5 +50,9 @@ GRANT EXECUTE ON PROCEDURE nexora.modifierProfil       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.mesCommandes         TO client;
 GRANT EXECUTE ON PROCEDURE nexora.detailCommande       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.suiviLivraison       TO client;
+<<<<<<< Updated upstream
 GRANT EXECUTE ON PROCEDURE nexora.monProfil            TO client;
 GRANT EXECUTE ON PROCEDURE nexora.payerCommande        TO client;
+=======
+GRANT EXECUTE ON PROCEDURE nexora.infosCompte       TO client;
+>>>>>>> Stashed changes
