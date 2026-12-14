@@ -89,8 +89,8 @@ include __DIR__ . '/../src/vues/header.php';
     <label for="ancien_mdp">Ancien mot de passe :</label>
     <input type="password" id="ancien_mdp" name="ancien_mdp" required>   
     
-    <label for="nouvea_mdp">Nouveau mot de passe :</label>
-    <input type="password" id="nouvea_mdp" name="nouvea_mdp" required>
+    <label for="nouveau_mdp">Nouveau mot de passe :</label>
+    <input type="password" id="nouveau_mdp" name="nouveau_mdp" required>
 
     <label for="confirmation">Confirmation du nouveau mot de passe :</label>
     <input type="password" id="confirmation" name="confirmation" required>

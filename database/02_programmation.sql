@@ -378,12 +378,14 @@ DROP PROCEDURE IF EXISTS changerMotDePasse$$
 
 CREATE PROCEDURE changerMotDePasse(
     IN p_id_utilisateur INT UNSIGNED,
-    IN p_mot_de_passe_actuel VARCHAR(255),
     IN p_nouveau_mot_de_passe VARCHAR(255)
 )
 BEGIN
-    DECLARE v_mot_de_passe_actuel VARCHAR(255); 
-END$$ 
+    UPDATE utilisateurs
+    SET mot_de_passe = p_nouveau_mot_de_passe
+    WHERE id_utilisateur = p_id_utilisateur
+    AND actif = 1;
+END$$
 
 
 -- Paiement simulé d'une commande (seulement si elle appartient à l'utilisateur et n'est pas encore payée)
