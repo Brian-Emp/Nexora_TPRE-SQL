@@ -374,17 +374,6 @@ BEGIN
      AND actif = 1;
 END$$
 
--- Profil de l'utilisateur connecté
-DROP PROCEDURE IF EXISTS monProfil$$
-
-CREATE PROCEDURE monProfil(IN p_id_utilisateur INT UNSIGNED)
-BEGIN
-    SELECT nom, prenom, email, telephone, adresse
-      FROM utilisateurs
-     WHERE id_utilisateur = p_id_utilisateur
-       AND actif = 1;
-END$$
-
 -- Paiement simulé d'une commande (seulement si elle appartient à l'utilisateur et n'est pas encore payée)
 DROP PROCEDURE IF EXISTS payerCommande$$
 

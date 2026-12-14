@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 } else {
 
-    $requete = $pdo->prepare('CALL monProfil(?)');
+    $requete = $pdo->prepare('CALL infosCompte(?)');
     $requete->execute([$_SESSION['id_utilisateur']]);
     $profil = $requete->fetch();
     $requete->closeCursor();

@@ -103,15 +103,10 @@ include __DIR__ . '/../src/vues/header.php';
 
 <?php foreach ($commandes as $commande): ?>
 
-    <dl class="fiche-produit compte">
-
-        <a href="/commande.php?id=" + <?php $commande['id_commande']?> >Numéro de commande</a>
-        <dd><?= e($commande['id_commande']) ?></dd>
-
-        <dt>Date</dt>
-        <dd><?= e($commande['date_commande']) ?></dd>
-
-    </dl>
+    <div class="commande">
+        <a href="/commande.php?id=<?= e($commande['id_commande']) ?>">Numéro de commande : <?= e($commande['id_commande']) ?></a>
+        <p>Date : <?= e($commande['date_commande']) ?></p>
+    </div>
 
 <?php endforeach; ?>
 
