@@ -34,6 +34,7 @@ $titre = 'Connexion';
 include __DIR__ . '/../src/vues/header.php';
 ?>
 
+<div class="page-centree">
 <h1>Connexion</h1>
 
 <?php if ($erreur): ?>
@@ -53,5 +54,6 @@ include __DIR__ . '/../src/vues/header.php';
 </form>
 
 <p>Pas de compte ? <a href="/inscription.php">Créer un compte</a></p>
+</div>
 
 <?php include __DIR__ . '/../src/vues/footer.php'; ?>

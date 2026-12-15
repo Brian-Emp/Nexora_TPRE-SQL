@@ -28,7 +28,7 @@ $flash = lireMessages();
                 <?php if (estConnecte()): ?>
                     <li><a href="/compte.php">Mon compte</a></li>
                     <?php if (estAdmin()): ?>
-                        <li><a href="/admin">Admin</a></li>
+                        <li><a href="/admin/">Admin</a></li>
                     <?php endif; ?>
                     <li>
                         <form method='POST' action="/deconnexion.php">

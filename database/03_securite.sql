@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE nexora;
 
 -- Rôles
@@ -34,6 +35,10 @@ VIEW vue_paiements_securises AS
 SELECT id_paiement, id_commande, montant,
        methode, statut, date_paiement
 FROM paiements;
+
+-- L'admin lit les utilisateurs et paiements via les vues (sans mdp ni infos de carte)
+GRANT SELECT ON nexora.vue_utilisateurs_sans_mdp TO administrateur;
+GRANT SELECT ON nexora.vue_paiements_securises   TO administrateur;
 
 -- Droits de lecture client
 GRANT SELECT ON nexora.categories TO client;

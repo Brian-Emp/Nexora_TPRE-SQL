@@ -66,6 +66,7 @@ $titre = 'Inscription';
 include __DIR__ . '/../src/vues/header.php';
 ?>
 
+<div class="page-centree">
 <h1>Créer un compte</h1>
 
 <?php foreach ($erreurs as $erreur): ?>
@@ -100,5 +101,6 @@ include __DIR__ . '/../src/vues/header.php';
 </form>
 
 <p>Déjà un compte ? <a href="/connexion.php">Se connecter</a></p>
+</div>
 
 <?php include __DIR__ . '/../src/vues/footer.php'; ?>

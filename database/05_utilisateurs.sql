@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 -- Comptes MySQL utilisés par l'application PHP
 
 CREATE USER 'nexora_client'@'%' IDENTIFIED BY 'NexoraClient2026!';

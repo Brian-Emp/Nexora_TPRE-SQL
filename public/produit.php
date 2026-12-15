@@ -9,7 +9,7 @@ $idProduit = (int) ($_GET['id'] ?? 0);
 $produit = false;
 if ($idProduit > 0) {
     $requete = $pdo->prepare(
-        'SELECT p.id_produit, p.reference, p.nom, p.marque, p.description, p.prix, p.stock,
+        'SELECT p.id_produit, p.reference, p.nom, p.marque, p.description, p.prix, p.stock, p.image,
                 c.nom AS categorie, c.id_categorie
            FROM produits AS p
            JOIN categories AS c ON c.id_categorie = p.id_categorie
@@ -36,6 +36,9 @@ include __DIR__ . '/../src/vues/header.php';
 <p><a href="/">← Retour au catalogue</a></p>
 
 <article class="fiche-produit">
+    <?php if (!empty($produit['image'])): ?>
+        <img src="<?= e($produit['image']) ?>" alt="<?= e($produit['nom']) ?>">
+    <?php endif; ?>
     <p class="marque">
         <a href="/?categorie=<?= $produit['id_categorie'] ?>"><?= e($produit['categorie']) ?></a>
         · Réf. <?= e($produit['reference']) ?>

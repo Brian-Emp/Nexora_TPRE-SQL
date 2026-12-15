@@ -58,8 +58,14 @@ include __DIR__ . '/../src/vues/header.php';
             </tr>
         <?php endforeach; ?>
     </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="3">Total</th>
+            <th><?= prix($montantTotal) ?></th>
+        </tr>
+    </tfoot>
 </table>
-<h3>Montant total: <?= prix($montantTotal) ?></h3>
+<p><a href="/compte.php">Voir mes commandes</a></p>
 <?php
 include __DIR__ . '/../src/vues/footer.php';
 

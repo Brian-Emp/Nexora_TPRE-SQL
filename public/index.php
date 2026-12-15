@@ -18,7 +18,7 @@ if ($idCategorie > 0) {
     $requete->closeCursor();
 } else {
     $produits = $pdo->query(
-        'SELECT id_produit, reference, nom, marque, prix, stock
+        'SELECT id_produit, reference, nom, marque, prix, stock, image
            FROM produits
           WHERE actif = 1
           ORDER BY nom, id_produit'
@@ -46,6 +46,11 @@ include __DIR__ . '/../src/vues/header.php';
     <div class="grille-produits">
         <?php foreach ($produits as $produit): ?>
             <article class="carte-produit">
+                <?php if (!empty($produit['image'])): ?>
+                    <img src="<?= e($produit['image']) ?>" alt="<?= e($produit['nom']) ?>">
+                <?php else: ?>
+                    <div class="sans-image"></div>
+                <?php endif; ?>
                 <h2>
                     <a href="/produit.php?id=<?= $produit['id_produit'] ?>"><?= e($produit['nom']) ?></a>
                 </h2>

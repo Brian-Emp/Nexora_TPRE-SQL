@@ -4,7 +4,7 @@ function e($texte) {
 }
 
 function prix($montant) {
-    return number_format($montant, 2, ',', ' ') . ' €';
+    return number_format($montant, 2, ',', "\u{A0}") . "\u{A0}€";
 }
 
 //somme des quantitée du paniers, 2 fois meme artcile = +2

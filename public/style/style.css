@@ -1,183 +1,332 @@
-/* Nexora : style de base */
+/* ---------- 1. Variables ---------- */
+:root {
+    --fond: #ffffff;
+    --gris-clair: #f3f4f6;
+    --gris-moyen: #e9ebee;
+    --trait: #e4e6e9;
+    --gris: #6a6f77;
+    --encre: #16181b;
+    --rouge: #c0392b;
+}
 
+
+/* ---------- 2. Base ---------- */
 * { box-sizing: border-box; }
 
 body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color: #222;
-    background: #f5f6f8;
-    line-height: 1.5;
+    line-height: 1.55;
+    color: var(--encre);
+    background: var(--fond);
 }
 
-a { color: #2457c5; text-decoration: none; }
-a:hover { text-decoration: underline; }
+a { color: var(--encre); }
+a:hover { color: var(--gris); }
 
-/* ---------- Header ---------- */
+h1 { margin: 0 0 2rem; font-size: 3rem; letter-spacing: -0.04em; line-height: 1.1; }
+h2 { margin: 2.5rem 0 1rem; font-size: 1.35rem; }
+
+main {
+    max-width: 1120px;
+    margin: 3rem auto 5rem;
+    padding: 0 1.5rem;
+}
+
+
+/* ---------- 3. En-tête ---------- */
 header {
+    position: sticky;
+    top: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 2rem;
-    height: 64px;
-    background: #fff;
-    border-bottom: 1px solid #e2e4e8;
+    height: 60px;
+    padding: 0 calc((100% - 1072px) / 2);
+    background: var(--fond);
+    border-bottom: 1px solid var(--trait);
 }
 
 .logo {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 700;
-    color: #222;
+    color: var(--encre);
+    text-decoration: none;
 }
 
 header nav ul {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-/* bouton Déconnexion affiché comme un lien */
-header nav form { display: inline; margin: 0; }
+/* liens du menu et bouton Déconnexion au même style */
+header nav a,
 header nav button {
-    background: none;
-    border: none;
     padding: 0;
+    border: none;
+    background: none;
     font: inherit;
-    color: #2457c5;
+    color: var(--gris);
+    text-decoration: none;
     cursor: pointer;
 }
-header nav button:hover { text-decoration: underline; }
+header nav a:hover,
+header nav button:hover { color: var(--encre); }
+header nav form { margin: 0; }
 
-/* ---------- Contenu ---------- */
-main {
-    max-width: 1100px;
-    margin: 2rem auto;
-    padding: 0 1rem;
-}
 
-h1 { margin-top: 0; }
-
-/* ---------- Messages flash ---------- */
+/* ---------- 4. Messages ---------- */
 .flash {
-    max-width: 1100px;
-    margin: 1rem auto 0;
-    padding: .75rem 1rem;
-    border-radius: 6px;
+    max-width: 1072px;
+    margin: 1.25rem auto;
+    padding: .8rem 1rem;
 }
-.flash.succes { background: #e6f4ea; color: #1e6b35; border: 1px solid #b7dfc3; }
-.flash.erreur { background: #fdecea; color: #a12b22; border: 1px solid #f3c1bc; }
+.flash.succes { background: #e6f4ea; color: #1e6b35; }
+.flash.erreur { background: #fdecea; color: #a12b22; }
 
-/* ---------- Boutons ---------- */
-.bouton, main button {
+
+/* ---------- 5. Boutons ---------- */
+.bouton,
+main button {
     display: inline-block;
-    padding: .5rem 1rem;
+    padding: .65rem 1.2rem;
     border: none;
-    border-radius: 6px;
-    background: #2457c5;
+    border-radius: 4px;
+    background: var(--encre);
     color: #fff;
     font: inherit;
+    font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
 }
-.bouton:hover, main button:hover { background: #1c469f; text-decoration: none; }
+.bouton:hover,
+main button:hover { background: #3a3e44; color: #fff; }
 
-/* ---------- Formulaires ---------- */
-form.formulaire {
-    max-width: 420px;
-    padding: 1.5rem;
-    background: #fff;
-    border: 1px solid #e2e4e8;
-    border-radius: 8px;
-}
-label { display: block; margin-bottom: .25rem; font-weight: 600; }
-input, select, textarea {
+.bouton-secondaire { background: var(--gris-clair); color: var(--encre); }
+.bouton-secondaire:hover { background: var(--gris-moyen); color: var(--encre); }
+
+
+/* ---------- 6. Formulaires ---------- */
+.formulaire { max-width: 440px; }
+
+label { display: block; margin-bottom: .3rem; font-size: .9rem; font-weight: 600; }
+
+input,
+select,
+textarea {
     width: 100%;
-    padding: .5rem;
     margin-bottom: 1rem;
-    border: 1px solid #ccd0d6;
-    border-radius: 6px;
+    padding: .6rem .8rem;
+    border: 1px solid var(--trait);
+    border-radius: 4px;
+    background: var(--fond);
     font: inherit;
 }
-input[type="checkbox"], input[type="radio"], input[type="hidden"] { width: auto; }
+input:focus,
+select:focus,
+textarea:focus { outline: none; border-color: var(--encre); }
+input[type="checkbox"] { width: auto; margin: 0; }
 
-/* ---------- Tableaux ---------- */
+.formulaire button { margin-top: .5rem; }
+
+/* formulaires sur une ligne : quantité, ajout panier, actions admin */
+.ajout-panier,
+.form-quantite,
+.form-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+}
+.ajout-panier input,
+.ajout-panier label,
+.form-quantite input,
+.form-ligne input,
+.form-ligne label { width: auto; margin: 0; }
+.ajout-panier input,
+.form-quantite input { width: 5rem; }
+
+/* connexion et inscription : bloc centré */
+.page-centree { max-width: 440px; margin: 0 auto; text-align: center; }
+.page-centree .formulaire { text-align: left; }
+.page-centree button { width: 100%; }
+
+
+/* ---------- 7. Tableaux ---------- */
 table {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
+    border-top: 1px solid var(--encre);
 }
-th, td {
-    padding: .6rem .8rem;
-    border-bottom: 1px solid #e2e4e8;
+th,
+td {
+    padding: .8rem 1rem;
+    border-bottom: 1px solid var(--trait);
     text-align: left;
 }
-th { background: #f0f2f5; }
+th { color: var(--gris); font-size: .85rem; }
+tfoot th { border-top: 1px solid var(--encre); color: var(--encre); font-size: 1.05rem; }
 
-/* ---------- Catalogue ---------- */
+
+/* ---------- 8. Catalogue ---------- */
+/* filtres par catégorie */
+.filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 2rem;
+}
+.filtres a {
+    padding: .4rem 1rem;
+    border-radius: 4px;
+    background: var(--gris-clair);
+    color: var(--gris);
+    text-decoration: none;
+}
+.filtres a:hover { color: var(--encre); }
+.filtres a.actif { background: var(--encre); color: #fff; }
+
+/* grille des produits, le premier prend deux colonnes */
 .grille-produits {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1.25rem;
+    gap: 2.5rem 1.25rem;
 }
-.carte-produit {
-    padding: 1rem;
-    background: #fff;
-    border: 1px solid #e2e4e8;
-    border-radius: 8px;
-}
-.carte-produit h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
-.marque { color: #666; font-size: .9rem; }
-.prix { font-size: 1.2rem; font-weight: 700; }
-.rupture { color: #a12b22; font-weight: 600; }
+.carte-produit:first-child { grid-column: span 2; }
 
-.filtres { display: flex; gap: .5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-.filtres a {
-    padding: .35rem .9rem;
-    border: 1px solid #ccd0d6;
-    border-radius: 999px;
-    background: #fff;
-    color: #222;
-}
-.filtres a.actif { background: #2457c5; border-color: #2457c5; color: #fff; }
-.filtres a:hover { text-decoration: none; border-color: #2457c5; }
-
-.fiche-produit {
-    max-width: 700px;
+.carte-produit img,
+.sans-image {
+    display: block;
+    width: 100%;
+    height: 200px;
+    margin-bottom: 1rem;
     padding: 1.5rem;
-    background: #fff;
-    border: 1px solid #e2e4e8;
-    border-radius: 8px;
+    object-fit: contain;
+    background: var(--gris-clair);
 }
-.fiche-produit h1 { margin: .25rem 0; }
+.carte-produit:first-child img,
+.carte-produit:first-child .sans-image { height: 320px; }
 
-/* ---------- Panier ---------- */
-.bouton-secondaire, main button.bouton-secondaire { background: #e2e4e8; color: #222; }
-.bouton-secondaire:hover, main button.bouton-secondaire:hover { background: #ccd0d6; }
+.carte-produit h2 { margin: 0; font-size: 1.1rem; }
+.carte-produit h2 a { text-decoration: none; }
+.carte-produit p { margin: .2rem 0; }
 
-.ajout-panier, .form-quantite { display: flex; align-items: center; gap: .5rem; }
-.ajout-panier label { margin: 0; }
-.ajout-panier input, .form-quantite input { width: 70px; margin: 0; }
-td form { margin: 0; }
+.marque { color: var(--gris); font-size: .9rem; }
+.prix { font-size: 1.3rem; font-weight: 700; }
+.rupture { color: var(--rouge); font-weight: 600; }
 
+
+/* ---------- 9. Fiche produit ---------- */
+.fiche-produit { max-width: 780px; }
+.fiche-produit img {
+    display: block;
+    width: 100%;
+    height: 400px;
+    margin-bottom: 2rem;
+    padding: 3rem;
+    object-fit: contain;
+    background: var(--gris-clair);
+}
+.fiche-produit h1 { margin: .5rem 0 .3rem; }
+.fiche-produit .prix {
+    margin: 2rem 0 .3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--encre);
+    font-size: 2.4rem;
+}
+.fiche-produit .ajout-panier {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--trait);
+}
+
+
+/* ---------- 10. Panier ---------- */
 .actions-panier {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: 1.5rem;
 }
+.actions-panier form { margin: 0; }
 
-/* ---------- Mon compte ---------- */
+
+/* ---------- 11. Compte ---------- */
+/* infos du compte : une ligne par champ */
 .compte {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: .75rem 1.5rem;
+    grid-template-columns: 12rem 1fr;
+    max-width: 780px;
+    margin: 0;
+    border-top: 1px solid var(--encre);
 }
-.compte dt { font-weight: 600; }
-.compte dd { margin: 0; overflow-wrap: anywhere; }
+.compte dt,
+.compte dd {
+    margin: 0;
+    padding: .75rem 0;
+    border-bottom: 1px solid var(--trait);
+}
+.compte dt { color: var(--gris); }
 
-@media (max-width: 550px) {
-    .compte { grid-template-columns: 1fr; gap: .25rem; }
-    .compte dd { margin-bottom: .5rem; }
+.commande {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    max-width: 780px;
+    padding: .9rem 0;
+    border-bottom: 1px solid var(--trait);
 }
+.commande p { margin: 0; color: var(--gris); }
+h2 + .commande { border-top: 1px solid var(--encre); }
+
+
+/* ---------- 12. Admin ---------- */
+.grille-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    background: var(--encre);
+}
+.carte-stat {
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem 2rem;
+    color: #a9aeb5;
+    text-decoration: none;
+}
+a.carte-stat:hover { background: #2b2f34; color: #a9aeb5; }
+.carte-stat .valeur { color: #fff; font-size: 2.6rem; font-weight: 700; }
+
+/* liens de gestion */
+.liens-admin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.form-ligne + .form-ligne { margin-top: .4rem; }
+.form-ligne input { max-width: 8rem; }
+.form-ligne input[type="number"] { max-width: 6rem; }
+.actions-admin { min-width: 290px; }
+
+tr.inactif td { background: var(--gris-clair); color: var(--gris); }
+
+/* statut des commandes */
+.statut {
+    padding: .2rem .6rem;
+    border-radius: 4px;
+    background: var(--gris-clair);
+    font-size: .85rem;
+    white-space: nowrap;
+}
+.statut-payee { background: #fff4d6; color: #8a6100; }
+.statut-expediee { background: #e3ecff; color: #1c469f; }
+.statut-livree { background: #e6f4ea; color: #1e6b35; }
+.statut-annulee { background: #fdecea; color: #a12b22; }

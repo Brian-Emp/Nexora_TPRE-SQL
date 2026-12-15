@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 USE nexora;
 
 DELIMITER $$
@@ -248,7 +249,7 @@ BEGIN
 
     CLOSE cur_produits;
 
-    SELECT p.id_produit, p.reference, p.nom, p.marque, p.prix, p.stock
+    SELECT p.id_produit, p.reference, p.nom, p.marque, p.prix, p.stock, p.image
       FROM produits AS p
       JOIN tmp_produits_categorie AS t ON t.id_produit = p.id_produit
      ORDER BY p.nom, p.id_produit;
