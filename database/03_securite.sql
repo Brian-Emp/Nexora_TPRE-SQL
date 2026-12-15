@@ -10,15 +10,17 @@ REVOKE ALL PRIVILEGES, GRANT OPTION FROM administrateur, client;
 
 -- Droits admin web
 -- uniquement ceux nécessaires, pas besoin de drop etc
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.categories TO administrateur;
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.utilisateurs TO administrateur;
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.produits TO administrateur;
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.commandes TO administrateur;
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.details_commande TO administrateur;
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.paiements TO administrateur;
-GRANT SELECT, INSERT, UPDATE, DELETE ON nexora.livraisons TO administrateur;
+GRANT SELECT ON nexora.categories          TO administrateur;
+GRANT SELECT ON nexora.commandes           TO administrateur;
 GRANT SELECT ON nexora.historique_produits TO administrateur;
-GRANT EXECUTE ON nexora.* TO administrateur;
+GRANT SELECT, UPDATE (prix, stock, actif) ON nexora.produits TO administrateur;
+GRANT SELECT (id_utilisateur), UPDATE (role, actif) ON nexora.utilisateurs TO administrateur;
+
+GRANT EXECUTE ON PROCEDURE nexora.ajouterProduit       TO administrateur;
+GRANT EXECUTE ON PROCEDURE nexora.expedierCommande     TO administrateur;
+GRANT EXECUTE ON PROCEDURE nexora.livrerCommande       TO administrateur;
+GRANT EXECUTE ON PROCEDURE nexora.annulerCommande      TO administrateur;
+GRANT EXECUTE ON PROCEDURE nexora.exporterCommandesCSV TO administrateur;
 
 -- Utilisateurs : mdp masqué
 CREATE OR REPLACE
