@@ -372,21 +372,6 @@ BEGIN
        AND actif = 1;
 END$$
 
--- Modification du profil
-DROP PROCEDURE IF EXISTS modifierProfil$$
-
-CREATE PROCEDURE modifierProfil(
-    IN p_id_utilisateur INT UNSIGNED,
-    IN p_telephone VARCHAR(20),
-    IN p_adresse VARCHAR(255)
-)
-BEGIN
-    UPDATE utilisateurs
-       SET telephone = p_telephone,
-           adresse = p_adresse
-     WHERE id_utilisateur = p_id_utilisateur;
-END$$
-
 -- Visualisation de ses commandes
 DROP PROCEDURE IF EXISTS mesCommandes$$
 

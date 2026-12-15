@@ -4,7 +4,6 @@ require_once __DIR__ . '/../src/init.php';
 
 exigerConnexion();
 
-$erreurs = [];
 $idCommande = (int) ($_GET['id'] ?? 0);
 //requete pour verif si commande appartient à l'utilisateur connecté
 $pdo = Database::get();
@@ -36,9 +35,6 @@ include __DIR__ . '/../src/vues/header.php';
 <p><a href="/">← Retour au catalogue</a></p>
 
 <h1>Commande #<?= $idCommande ?></h1>
-<?php foreach ($erreurs as $erreur): ?>
-    <p class="flash erreur"><?= e($erreur) ?></p>
-<?php endforeach; ?>
 <table>
     <thead>
         <tr>

@@ -53,7 +53,6 @@ GRANT EXECUTE ON PROCEDURE nexora.produitsParCategorie TO client;
 -- Espace client : uniquement via des procédures filtrées sur l'utilisateur connecté
 GRANT EXECUTE ON PROCEDURE nexora.creerCompte          TO client;
 GRANT EXECUTE ON PROCEDURE nexora.infosConnexion       TO client;
-GRANT EXECUTE ON PROCEDURE nexora.modifierProfil       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.mesCommandes         TO client;
 GRANT EXECUTE ON PROCEDURE nexora.detailCommande       TO client;
 GRANT EXECUTE ON PROCEDURE nexora.suiviLivraison       TO client;

@@ -36,7 +36,7 @@ Mot de passe pour tous : `Test1234!`
 |---|---|---|
 | brian.admin@exemple.com | admin | |
 | sarah.admin@exemple.com | admin | |
-| nono.client@exemple.com | client | 5 commandes, dont une en attente |
+| nono.client@exemple.com | client | 6 commandes, dont une en attente |
 | clac.client@exemple.com | client | |
 | zoe.bonnet@exemple.com | client | compte désactivé, la connexion est refusée |
 
@@ -112,7 +112,6 @@ Procédures côté client :
 | `infosConnexion` | hash du mot de passe et rôle, pour la connexion |
 | `infosCompte` | infos du compte connecté |
 | `changerMotDePasse` | changement de mot de passe |
-| `modifierProfil` | modification du téléphone et de l'adresse (pas encore de page) |
 | `mesCommandes` | commandes du client connecté |
 | `detailCommande` | lignes d'une commande, seulement si elle appartient au client |
 | `suiviLivraison` | suivi d'une commande, seulement si elle appartient au client |

@@ -45,13 +45,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            if ($action === 'commander') {
-                header('Location: /commander.php');
-                exit;
-            }
-
-            ajouterMessage('succes', 'Panier mis à jour.');
-            break;
+            header('Location: /commander.php');
+            exit;
 
         case 'supprimer':
             unset($_SESSION['panier'][$idProduit]);
