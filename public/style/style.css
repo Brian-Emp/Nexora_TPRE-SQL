@@ -42,7 +42,8 @@ header {
     justify-content: space-between;
     align-items: center;
     height: 60px;
-    padding: 0 calc((100% - 1072px) / 2);
+    padding: 0 max(1.5rem, calc((100% - 1072px) / 2));
+    z-index: 10;
     background: var(--fond);
     border-bottom: 1px solid var(--trait);
 }
@@ -82,7 +83,7 @@ header nav form { margin: 0; }
 /* ---------- 4. Messages ---------- */
 .flash {
     max-width: 1072px;
-    margin: 1.25rem auto;
+    margin: 1.25rem max(1.5rem, calc((100% - 1072px) / 2));
     padding: .8rem 1rem;
 }
 .flash.succes { background: #e6f4ea; color: #1e6b35; }
@@ -197,20 +198,33 @@ tfoot th { border-top: 1px solid var(--encre); color: var(--encre); font-size: 1
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 2.5rem 1.25rem;
 }
+.carte-produit { position: relative; }
 .carte-produit:first-child { grid-column: span 2; }
 
 .carte-produit img,
 .sans-image {
     display: block;
     width: 100%;
-    height: 200px;
+    height: 220px;
     margin-bottom: 1rem;
     padding: 1.5rem;
     object-fit: contain;
-    background: var(--gris-clair);
+    border: 1px solid var(--trait);
+    background: var(--fond);
 }
 .carte-produit:first-child img,
-.carte-produit:first-child .sans-image { height: 320px; }
+.carte-produit:first-child .sans-image { height: 340px; }
+.sans-image { background: var(--gris-clair); }
+
+/* toute la carte est cliquable grâce au lien du titre */
+.carte-produit h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+.carte-produit:hover img,
+.carte-produit:hover .sans-image { border-color: var(--encre); }
+.carte-produit:hover h2 a { text-decoration: underline; }
 
 .carte-produit h2 { margin: 0; font-size: 1.1rem; }
 .carte-produit h2 a { text-decoration: none; }
@@ -222,17 +236,25 @@ tfoot th { border-top: 1px solid var(--encre); color: var(--encre); font-size: 1
 
 
 /* ---------- 9. Fiche produit ---------- */
-.fiche-produit { max-width: 780px; }
+/* photo à gauche, infos à droite */
+.fiche-produit {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(8, auto) 1fr;
+    column-gap: 3rem;
+}
+.fiche-produit > * { grid-column: 2; }
 .fiche-produit img {
-    display: block;
+    grid-column: 1;
+    grid-row: 1 / -1;
     width: 100%;
-    height: 400px;
-    margin-bottom: 2rem;
+    height: 480px;
     padding: 3rem;
     object-fit: contain;
-    background: var(--gris-clair);
+    border: 1px solid var(--trait);
+    background: var(--fond);
 }
-.fiche-produit h1 { margin: .5rem 0 .3rem; }
+.fiche-produit h1 { margin: .5rem 0 .3rem; font-size: 2.4rem; }
 .fiche-produit .prix {
     margin: 2rem 0 .3rem;
     padding-top: 1.5rem;
@@ -320,3 +342,29 @@ tr.inactif td { background: var(--gris-clair); color: var(--gris); }
 .statut-expediee { background: #e3ecff; color: #1c469f; }
 .statut-livree { background: #e6f4ea; color: #1e6b35; }
 .statut-annulee { background: #fdecea; color: #a12b22; }
+
+
+/* ---------- 13. Petits écrans ---------- */
+@media (max-width: 700px) {
+    h1 { font-size: 2.2rem; }
+    main { margin-top: 2rem; }
+    header nav ul { gap: 1rem; font-size: .9rem; }
+    .filtres a { padding: .3rem .7rem; font-size: .9rem; }
+
+    .grille-produits { grid-template-columns: 1fr 1fr; gap: 2rem 1rem; }
+    .carte-produit img,
+    .sans-image { height: 160px; padding: 1rem; }
+    .carte-produit:first-child img,
+    .carte-produit:first-child .sans-image { height: 240px; }
+
+    .fiche-produit { display: block; }
+    .fiche-produit img { height: 300px; margin-bottom: 1.5rem; }
+
+    .compte { grid-template-columns: 1fr; }
+    .compte dt { padding-bottom: 0; border-bottom: none; }
+
+    .actions-panier { flex-wrap: wrap; gap: 1rem; }
+
+    /* les grands tableaux défilent à l'horizontale */
+    table { display: block; overflow-x: auto; }
+}

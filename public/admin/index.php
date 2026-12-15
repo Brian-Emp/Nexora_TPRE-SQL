@@ -5,13 +5,9 @@ exigerAdmin();
 
 $pdo = Database::get('admin');
 
-$aExpedier = $pdo->query("SELECT COUNT(*) FROM commandes WHERE statut = 'payee'")->fetchColumn();
-
 $chiffreAffaires = $pdo->query(
     "SELECT COALESCE(SUM(montant_total), 0) FROM commandes WHERE statut IN ('payee', 'expediee', 'livree')"
 )->fetchColumn();
-
-$ruptures = $pdo->query('SELECT COUNT(*) FROM produits WHERE actif = 1 AND stock = 0')->fetchColumn();
 
 $titre = 'Administration';
 include __DIR__ . '/../../src/vues/header.php';

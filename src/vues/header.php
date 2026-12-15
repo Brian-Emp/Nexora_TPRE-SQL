@@ -6,6 +6,7 @@ if (isset($titre)) {
 }
 $n = nbArticlesPanier();
 $flash = lireMessages();
+$page = basename($_SERVER['PHP_SELF']);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -22,8 +23,12 @@ $flash = lireMessages();
         <a href="/" class="logo">Nexora</a>
         <nav>
             <ul>
-                <li><a href="/index.php">Accueil</a></li>
-                <li><a href="/panier.php">Panier <?= $n ?></a></li>
+                <?php if ($page != 'index.php'): ?>
+                    <li><a href="/index.php">Accueil</a></li>
+                <?php endif; ?>
+                <?php if ($n > 0): ?>
+                    <li><a href="/panier.php">Panier <?= e('(' . $n . ')') ?></a></li>
+                <?php endif; ?>
 
                 <?php if (estConnecte()): ?>
                     <li><a href="/compte.php">Mon compte</a></li>
