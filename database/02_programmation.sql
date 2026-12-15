@@ -257,20 +257,89 @@ BEGIN
     DROP TEMPORARY TABLE tmp_produits_categorie;
 END$$
 
--- 8. Générer le contenu CSV des commandes
+-- 8. Export CSV des commandes (curseur : une ligne CSV par article commandé)
+
+-- Met un texte entre guillemets pour le CSV et empêche Excel d'exécuter une formule
+DROP FUNCTION IF EXISTS celluleCsv$$
+
+CREATE FUNCTION celluleCsv(p_texte VARCHAR(255))
+RETURNS VARCHAR(520)
+DETERMINISTIC
+BEGIN
+    SET p_texte = IFNULL(p_texte, '');
+
+    IF LEFT(p_texte, 1) IN ('=', '+', '-', '@') THEN
+        SET p_texte = CONCAT('''', p_texte);
+    END IF;
+
+    RETURN CONCAT('"', REPLACE(p_texte, '"', '""'), '"');
+END$$
+
 DROP PROCEDURE IF EXISTS exporterCommandesCSV$$
 
 CREATE PROCEDURE exporterCommandesCSV()
 BEGIN
-    SELECT c.id_commande, c.date_commande, c.statut,
-       u.nom, u.prenom, u.email,
-       p.reference, p.nom AS produit,
-       d.quantite, d.prix_achat, d.quantite * d.prix_achat AS sous_total
-    FROM details_commande d
-    JOIN commandes    c ON c.id_commande    = d.id_commande
-    JOIN utilisateurs u ON u.id_utilisateur = c.id_utilisateur
-    JOIN produits     p ON p.id_produit     = d.id_produit 
-    ORDER BY c.date_commande, c.id_commande, d.id_produit;
+    DECLARE v_fin BOOLEAN DEFAULT FALSE;
+    DECLARE v_date DATETIME;
+    DECLARE v_id_commande INT UNSIGNED;
+    DECLARE v_nom, v_prenom VARCHAR(100);
+    DECLARE v_email VARCHAR(255);
+    DECLARE v_statut VARCHAR(20);
+    DECLARE v_reference VARCHAR(50);
+    DECLARE v_produit VARCHAR(150);
+    DECLARE v_quantite INT;
+    DECLARE v_prix, v_sous_total DECIMAL(12, 2);
+
+    DECLARE cur_csv CURSOR FOR
+        SELECT c.date_commande, c.id_commande, u.nom, u.prenom, u.email, c.statut,
+               p.reference, p.nom, d.quantite, d.prix_achat, d.quantite * d.prix_achat
+          FROM details_commande d
+          JOIN commandes    c ON c.id_commande    = d.id_commande
+          JOIN utilisateurs u ON u.id_utilisateur = c.id_utilisateur
+          JOIN produits     p ON p.id_produit     = d.id_produit
+         ORDER BY c.date_commande, c.id_commande, d.id_produit;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fin = TRUE;
+
+    DROP TEMPORARY TABLE IF EXISTS lignes_csv;
+    CREATE TEMPORARY TABLE lignes_csv (
+        num_ligne INT AUTO_INCREMENT PRIMARY KEY,
+        ligne TEXT
+    );
+
+    INSERT INTO lignes_csv (ligne)
+    VALUES ('Date;ID commande;Nom;Prénom;Email;Statut;Référence;Produit;Quantité;Prix;Sous-total');
+
+    OPEN cur_csv;
+
+    lecture: LOOP
+        FETCH cur_csv INTO v_date, v_id_commande, v_nom, v_prenom, v_email, v_statut,
+                           v_reference, v_produit, v_quantite, v_prix, v_sous_total;
+        IF v_fin THEN
+            LEAVE lecture;
+        END IF;
+
+        -- Format Excel FR : séparateur ; et virgule pour les décimales
+        INSERT INTO lignes_csv (ligne) VALUES (CONCAT_WS(';',
+            DATE_FORMAT(v_date, '%d/%m/%Y'),
+            v_id_commande,
+            celluleCsv(v_nom),
+            celluleCsv(v_prenom),
+            celluleCsv(v_email),
+            v_statut,
+            celluleCsv(v_reference),
+            celluleCsv(v_produit),
+            v_quantite,
+            REPLACE(v_prix, '.', ','),
+            REPLACE(v_sous_total, '.', ',')
+        ));
+    END LOOP;
+
+    CLOSE cur_csv;
+
+    SELECT ligne FROM lignes_csv ORDER BY num_ligne;
+
+    DROP TEMPORARY TABLE lignes_csv;
 END$$
 
 -- 9. Procedures coté client

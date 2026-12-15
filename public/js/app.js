@@ -8,7 +8,7 @@ function recalculerPanier() {
 
     document.querySelectorAll('.ligne-panier').forEach(function (ligne) {
         const prix = parseFloat(ligne.dataset.prix);
-        const quantite = Math.max(0, parseInt(ligne.querySelector('input[name="quantite"]').value) || 0);
+        const quantite = Math.max(0, parseInt(ligne.querySelector('input[type="number"]').value) || 0);
         const sousTotal = prix * quantite;
 
         ligne.querySelector('.sous-total').textContent = formatPrix(sousTotal);
@@ -21,7 +21,7 @@ function recalculerPanier() {
     }
 }
 
-document.querySelectorAll('.ligne-panier input[name="quantite"]').forEach(function (champ) {
+document.querySelectorAll('.ligne-panier input[type="number"]').forEach(function (champ) {
     champ.addEventListener('input', recalculerPanier);
 });
 

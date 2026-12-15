@@ -29,15 +29,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ajouterMessage('succes', $produit['nom'] . ' ajouté au panier.');
             break;
 
-        case 'modifier':
-            if (isset($_SESSION['panier'][$idProduit])) {
-                if ($quantite < 1) {
-                    unset($_SESSION['panier'][$idProduit]);
-                } else {
-                    $_SESSION['panier'][$idProduit] = $quantite;
+        case 'commander':
+            foreach ($_POST['quantites'] ?? [] as $id => $nombre) {
+                $id = (int) $id;
+                $nombre = (int) $nombre;
+
+                if (!isset($_SESSION['panier'][$id])) {
+                    continue;
                 }
-                ajouterMessage('succes', 'Panier mis à jour.');
+
+                if ($nombre < 1) {
+                    unset($_SESSION['panier'][$id]);
+                } else {
+                    $_SESSION['panier'][$id] = $nombre;
+                }
             }
+
+            if ($action === 'commander') {
+                header('Location: /commander.php');
+                exit;
+            }
+
+            ajouterMessage('succes', 'Panier mis à jour.');
             break;
 
         case 'supprimer':
@@ -91,14 +104,10 @@ include __DIR__ . '/../src/vues/header.php';
                     </td>
                     <td><?= prix($ligne['prix']) ?></td>
                     <td>
-                        <form method="post" class="form-quantite">
-                            <?= champCsrf() ?>
-                            <input type="hidden" name="action" value="modifier">
-                            <input type="hidden" name="id_produit" value="<?= $ligne['id_produit'] ?>">
-                            <input type="number" name="quantite" value="<?= $ligne['quantite'] ?>"
-                                   min="0" max="<?= (int) $ligne['stock'] ?>">
-                            <button type="submit">OK</button>
-                        </form>
+                        <div class="form-quantite">
+                            <input type="number" name="quantites[<?= $ligne['id_produit'] ?>]" form="form-panier"
+                                   value="<?= $ligne['quantite'] ?>" min="0" max="<?= (int) $ligne['stock'] ?>">
+                        </div>
                     </td>
                     <td class="sous-total"><?= prix($ligne['sous_total']) ?></td>
                     <td>
@@ -127,7 +136,10 @@ include __DIR__ . '/../src/vues/header.php';
             <input type="hidden" name="action" value="vider">
             <button type="submit" class="bouton-secondaire">Vider le panier</button>
         </form>
-        <a href="/commander.php" class="bouton">Commander</a>
+        <form method="post" id="form-panier" class="form-ligne">
+            <?= champCsrf() ?>
+            <button type="submit" name="action" value="commander">Commander</button>
+        </form>
     </div>
 <?php endif; ?>
 
