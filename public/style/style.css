@@ -287,26 +287,16 @@ h2 + .commande { border-top: 1px solid var(--encre); }
 
 
 /* ---------- 12. Admin ---------- */
-.grille-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    background: var(--encre);
-}
-.carte-stat {
-    display: flex;
-    flex-direction: column;
-    padding: 1.75rem 2rem;
-    color: #a9aeb5;
-    text-decoration: none;
-}
-a.carte-stat:hover { background: #2b2f34; color: #a9aeb5; }
-.carte-stat .valeur { color: #fff; font-size: 2.6rem; font-weight: 700; }
 
-/* liens de gestion */
+/* accueil admin : contenu centré */
+main:has(.liens-admin) { text-align: center; }
+
 .liens-admin {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: .5rem;
+    margin: 2rem 0 1rem;
     padding: 0;
     list-style: none;
 }
